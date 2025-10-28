@@ -1,0 +1,332 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Abhishek’s 8-Bit Arcade</title>
+
+  <!-- 🎮 Pixel Font -->
+  <link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&display=swap" rel="stylesheet" />
+
+  <style>
+    :root {
+      --text-color: #00ffff;
+      --accent: #f1e8ec;
+      --bg-overlay: rgba(0, 0, 0, 0.4);
+    }
+
+    body.light {
+      --text-color: #e9dee3;
+      --accent: #00ffff;
+      --bg-overlay: rgba(255, 255, 255, 0.25);
+    }
+
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    body {
+      font-family: "Press Start 2P", monospace;
+      color: var(--text-color);
+      background-color: black;
+      overflow-x: hidden;
+      letter-spacing: 1px;
+      transition: color 0.5s ease, background 0.5s ease;
+      position: relative;
+    }
+
+    /* === Background Video === */
+    .video-bg {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      z-index: -2;
+      filter: brightness(65%) contrast(120%);
+      transition: opacity 0.8s ease;
+    }
+
+    /* === CRT Scanlines Overlay === */
+    body::before {
+      content: "";
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      background: repeating-linear-gradient(
+        to bottom,
+        rgba(255,255,255,0.05) 0px,
+        rgba(255,255,255,0.05) 1px,
+        transparent 2px,
+        transparent 4px
+      );
+      pointer-events: none;
+      z-index: -1;
+      opacity: 0.5;
+    }
+
+    /* === Header === */
+    header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 1rem 2rem;
+      position: sticky;
+      top: 0;
+      background: var(--bg-overlay);
+      border-bottom: 2px solid var(--accent);
+      z-index: 10;
+    }
+
+    .logo {
+      font-size: 1rem;
+      color: var(--accent);
+      animation: flicker 2s infinite;
+      text-shadow: 0 0 10px var(--accent), 0 0 20px var(--accent);
+    }
+
+    @keyframes flicker {
+      0%, 18%, 22%, 25%, 53%, 57%, 100% {
+        opacity: 1;
+      }
+      20%, 24%, 55% {
+        opacity: 0.4;
+      }
+    }
+
+    .theme-toggle {
+      cursor: pointer;
+      background: var(--accent);
+      color: black;
+      border: none;
+      padding: 0.6rem 1rem;
+      border-radius: 5px;
+      font-size: 0.6rem;
+      transition: transform 0.3s, background 0.3s;
+    }
+
+    .theme-toggle:hover {
+      transform: scale(1.1);
+      background: var(--text-color);
+    }
+
+    /* === Hero Section === */
+    .hero {
+      text-align: center;
+      padding: 6rem 1rem;
+      text-shadow: 0 0 6px var(--text-color), 0 0 16px var(--accent);
+    }
+
+    .hero h1 {
+      font-size: 1.3rem;
+      margin-bottom: 1.5rem;
+      animation: flicker 3s infinite;
+    }
+
+    .hero p {
+      font-size: 0.7rem;
+      color: var(--text-color);
+    }
+
+    /* === Cards === */
+    .cards {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+      gap: 2rem;
+      padding: 3rem;
+    }
+
+    .card {
+      background: var(--bg-overlay);
+      padding: 1.5rem;
+      border-radius: 10px;
+      border: 2px solid var(--accent);
+      box-shadow: 0 0 15px var(--accent);
+      transition: transform 0.3s, box-shadow 0.3s;
+      text-align: center;
+    }
+
+    .card:hover {
+      transform: translateY(-8px);
+      box-shadow: 0 0 25px var(--text-color);
+    }
+
+    .card h3 {
+      font-size: 0.8rem;
+      color: var(--accent);
+      margin-bottom: 1rem;
+    }
+
+    .card p {
+      font-size: 0.6rem;
+      line-height: 1.6;
+    }
+
+    .btn {
+      margin-top: 1rem;
+      display: inline-block;
+      background: var(--accent);
+      color: black;
+      padding: 0.6rem 1rem;
+      border-radius: 5px;
+      font-size: 0.6rem;
+      text-decoration: none;
+      transition: transform 0.2s, background 0.3s;
+    }
+
+    .btn:hover {
+      transform: scale(1.1);
+      background: var(--text-color);
+    }
+
+    /* === Footer / Status Bar === */
+    footer {
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      gap: 1rem;
+      text-align: center;
+      padding: 1rem;
+      font-size: 0.55rem;
+      color: var(--text-color);
+      background: var(--bg-overlay);
+      border-top: 2px solid var(--accent);
+      box-shadow: 0 -2px 10px var(--accent);
+    }
+
+    footer span {
+      color: var(--accent);
+    }
+
+    .music-toggle {
+      cursor: pointer;
+      border: none;
+      background: var(--accent);
+      color: black;
+      padding: 0.5rem 0.8rem;
+      border-radius: 5px;
+      font-size: 0.6rem;
+      transition: transform 0.3s, background 0.3s;
+    }
+
+    .music-toggle:hover {
+      transform: scale(1.1);
+      background: var(--text-color);
+    }
+  </style>
+</head>
+
+<body>
+  <!-- 🎥 Background Video -->
+  <video id="video-bg" autoplay muted loop playsinline class="video-bg">
+    <source src="dark.mp4" type="video/mp4" />
+    Your browser does not support the video tag.
+  </video>
+
+  <!-- 🔊 Sound Effects -->
+  <audio id="coin-sound" src="coin.mp3" preload="auto"></audio>
+  <audio id="click-sound" src="click.mp3" preload="auto"></audio>
+  <audio id="toggle-sound" src="toggle.mp3" preload="auto"></audio>
+  <audio id="bg-music" src="music.mp3" preload="auto" loop></audio>
+
+  <header>
+    <div class="logo">🕹️ 8-BIT ARCADE</div>
+    <button class="theme-toggle">🌗 TOGGLE</button>
+  </header>
+
+  <section class="hero">
+    <h1>WELCOME TO THE PIXEL ZONE</h1>
+    <p>Press Start to Enter the Retro Dimension.</p>
+  </section>
+
+  <section class="cards">
+    <div class="card">
+      <h3>💡 FEATURE 1</h3>
+      <p>Pure 8-bit vibes with neon glow and flicker animation.</p>
+      <a href="#" class="btn">START</a>
+    </div>
+
+    <div class="card">
+      <h3>🎨 FEATURE 2</h3>
+      <p>Dynamic video background + theme toggle = total immersion.</p>
+      <a href="#" class="btn">PLAY</a>
+    </div>
+
+    <div class="card">
+      <h3>⚡ FEATURE 3</h3>
+      <p>Built with HTML, CSS, JS — no frameworks, just pixels and passion.</p>
+      <a href="#" class="btn">EXPLORE</a>
+    </div>
+  </section>
+
+  <footer>
+    SYSTEM ONLINE │ MODE: <span>DARK</span> │ USER: ABHISHEK │ 
+    <button class="music-toggle">🔊 MUSIC ON</button> │ 2025 © PIXEL WEB
+  </footer>
+
+  <script>
+    const toggleBtn = document.querySelector(".theme-toggle");
+    const body = document.body;
+    const videoBg = document.getElementById("video-bg");
+    const statusMode = document.querySelector("footer span");
+    const coinSound = document.getElementById("coin-sound");
+    const clickSound = document.getElementById("click-sound");
+    const toggleSound = document.getElementById("toggle-sound");
+    const bgMusic = document.getElementById("bg-music");
+    const musicToggle = document.querySelector(".music-toggle");
+
+    // Play coin insert sound on load + start background music
+    window.addEventListener("load", () => {
+      setTimeout(() => {
+        coinSound.play();
+        bgMusic.volume = 0.3;
+        bgMusic.play().catch(() => {}); // Some browsers need user interaction
+      }, 500);
+    });
+
+    // Button hover/click sound
+    document.querySelectorAll(".btn").forEach(btn => {
+      btn.addEventListener("mouseenter", () => clickSound.play());
+      btn.addEventListener("click", e => {
+        e.preventDefault();
+        clickSound.play();
+      });
+    });
+
+    // Theme toggle sound and action
+    toggleBtn.addEventListener("click", () => {
+      toggleSound.play();
+      body.classList.toggle("light");
+      statusMode.textContent = body.classList.contains("light") ? "LIGHT" : "DARK";
+
+      // Smooth fade transition between videos
+      videoBg.style.opacity = 0;
+      setTimeout(() => {
+        const newSrc = body.classList.contains("light") ? "light.mp4" : "dark.mp4";
+        videoBg.querySelector("source").setAttribute("src", newSrc);
+        videoBg.load();
+        videoBg.play();
+        videoBg.style.opacity = 1;
+      }, 500);
+    });
+
+    // Music mute/unmute toggle
+    musicToggle.addEventListener("click", () => {
+      if (bgMusic.muted) {
+        bgMusic.muted = false;
+        musicToggle.textContent = "🔊 MUSIC ON";
+        clickSound.play();
+      } else {
+        bgMusic.muted = true;
+        musicToggle.textContent = "🔇 MUSIC OFF";
+        clickSound.play();
+      }
+    });
+  </script>
+</body>
+</html>
